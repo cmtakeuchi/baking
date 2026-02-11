@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baking Cost Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #1a1a1a;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            background: white;
+            color: #1a1a1a;
+            border: 2px solid #e0e0e0;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .tab:hover {
+            background: #f5f5f5;
+            border-color: #1a1a1a;
+        }
+
+        .tab.active {
+            background: #1a1a1a;
+            color: white;
+            font-weight: 600;
+            border-color: #1a1a1a;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1a1a1a;
+        }
+
+        button {
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #333;
+        }
+
+        button.secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        button.secondary:hover {
+            background: #d0d0d0;
+        }
+
+        button.danger {
+            background: #ef4444;
+        }
+
+        button.danger:hover {
+            background: #dc2626;
+        }
+
+        .item-list {
+            margin-top: 20px;
+        }
+
+        .item-card {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .item-card h3 {
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .item-card p {
+            color: #666;
+            margin: 4px 0;
+        }
+
+        .item-actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .item-actions button {
+            width: auto;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 0;
+        }
+
+        .recipe-ingredient {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: flex-end;
+        }
+
+        .recipe-ingredient select,
+        .recipe-ingredient input {
+            flex: 1;
+        }
+
+        .recipe-ingredient button {
+            width: auto;
+            padding: 12px 16px;
+            margin-top: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #1a1a1a;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .ingredient-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                min-width: 100%;
+            }
+
+            .ingredient-row {
+                grid-template-columns: 1fr;
+            }
+
+            .item-actions {
+                flex-direction: column;
+            }
+
+            .item-actions button {
+                width: 100%;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧁 Baking Cost Tracker</h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="tab" onclick="switchTab('ingredients')">Ingredients</button>
+            <button class="tab" onclick="switchTab('recipes')">Recipes</button>
+            <button class="tab" onclick="switchTab('batches')">Batches</button>
+            <button class="tab" onclick="switchTab('donations')">Donations</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <h2 style="margin-bottom: 20px;">Monthly Breakdown</h2>
+            <div id="monthlyProfits"></div>
+
+            <h2 style="margin-top: 40px; margin-bottom: 20px;">Overall Summary</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Costs</h3>
+                    <div class="value" id="totalCosts">$0.00</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Donations</h3>
+                    <div class="value" id="totalDonations">$0.00</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Net Profit/Loss</h3>
+                    <div class="value" id="netProfit">$0.00</div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px;">Top Donors</h3>
+            <div id="topDonors"></div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px;">Recent Batches</h3>
+            <div id="recentBatches"></div>
+        </div>
+
+        <!-- Ingredients Tab -->
+        <div id="ingredients" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Ingredient Inventory</h2>
+            
+            <div class="form-group">
+                <label>Ingredient Name</label>
+                <input type="text" id="ingredientName" placeholder="e.g., All-Purpose Flour" onblur="detectAllergens()">
+            </div>
+
+            <div class="form-group">
+                <label>Allergens (auto-detected, can edit)</label>
+                <input type="text" id="ingredientAllergens" placeholder="e.g., Wheat, Gluten">
+                <small style="color: #666; font-size: 12px;">Separate multiple allergens with commas</small>
+            </div>
+
+            <div class="ingredient-row">
+                <div class="form-group">
+                    <label>Brand (optional)</label>
+                    <input type="text" id="ingredientBrand" placeholder="e.g., King Arthur">
+                </div>
+                <div class="form-group">
+                    <label>Store (optional)</label>
+                    <input type="text" id="ingredientStore" placeholder="e.g., Whole Foods">
+                </div>
+            </div>
+
+            <div class="ingredient-row">
+                <div class="form-group">
+                    <label>Total Cost</label>
+                    <input type="number" id="ingredientCost" placeholder="10.00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="ingredientQuantity" placeholder="1000" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Unit</label>
+                    <select id="ingredientUnit">
+                        <option>grams</option>
+                        <option>cups</option>
+                        <option>tbsp</option>
+                        <option>tsp</option>
+                        <option>oz</option>
+                        <option>lbs</option>
+                        <option>ml</option>
+                        <option>units</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="ingredientSubmitBtn" onclick="addIngredient()">Add Ingredient</button>
+
+            <div class="item-list" id="ingredientList"></div>
+        </div>
+
+        <!-- Recipes Tab -->
+        <div id="recipes" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Recipes</h2>
+            
+            <div class="form-group">
+                <label>Recipe Name</label>
+                <input type="text" id="recipeName" placeholder="e.g., Chocolate Chip Cookies">
+            </div>
+
+            <h3 style="margin: 20px 0 10px 0;">Ingredients</h3>
+            <div id="recipeIngredients">
+                <div class="recipe-ingredient">
+                    <select class="ingredient-select">
+                        <option value="">Select ingredient...</option>
+                    </select>
+                    <input type="number" placeholder="Amount" class="ingredient-amount" step="0.01">
+                    <button class="secondary" onclick="removeRecipeIngredient(this)">Remove</button>
+                </div>
+            </div>
+
+            <button class="secondary" onclick="addRecipeIngredient()">+ Add Ingredient</button>
+            <button id="recipeSubmitBtn" onclick="saveRecipe()">Save Recipe</button>
+
+            <div class="item-list" id="recipeList"></div>
+        </div>
+
+        <!-- Batches Tab -->
+        <div id="batches" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Log a Batch</h2>
+            
+            <div class="form-group">
+                <label>Recipe</label>
+                <select id="batchRecipe">
+                    <option value="">Select recipe...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Batch Multiplier (how many batches?)</label>
+                <input type="number" id="batchMultiplier" placeholder="1 = single batch, 2 = double, etc." step="1" value="1" min="1">
+            </div>
+
+            <div class="form-group">
+                <label>Quantity Made</label>
+                <input type="number" id="batchQuantity" placeholder="e.g., 24 cookies" step="1">
+            </div>
+
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="batchDate">
+            </div>
+
+            <button id="batchSubmitBtn" onclick="logBatch()">Log Batch</button>
+
+            <div class="item-list" id="batchList"></div>
+        </div>
+
+        <!-- Donations Tab -->
+        <div id="donations" class="tab-content">
+            <h2 style="margin-bottom: 20px;">Donations</h2>
+            
+            <div class="form-group">
+                <label>Type</label>
+                <select id="donationType">
+                    <option>Individual Donation</option>
+                    <option>Group Order</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Donor Name</label>
+                <input type="text" id="donorName" placeholder="e.g., Sarah">
+            </div>
+
+            <div class="form-group">
+                <label>Amount ($)</label>
+                <input type="number" id="donationAmount" placeholder="5.00" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label>Source</label>
+                <select id="donationSource">
+                    <option>Venmo</option>
+                    <option>Zelle</option>
+                    <option>Cash</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="donationDate">
+            </div>
+
+            <div class="form-group">
+                <label>Notes (optional)</label>
+                <input type="text" id="donationNotes" placeholder="e.g., From Sarah">
+            </div>
+
+            <button id="donationSubmitBtn" onclick="addDonation()">Add Donation</button>
+
+            <div class="item-list" id="donationList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data structure
+        let data = {
+            ingredients: [],
+            recipes: [],
+            batches: [],
+            donations: []
+        };
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('bakingTrackerData');
+            if (saved) {
+                data = JSON.parse(saved);
+            }
+            render();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('bakingTrackerData', JSON.stringify(data));
+            render();
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Allergen database
+        const allergenDatabase = {
+            // Grains & Flours
+            'flour': 'Wheat, Gluten',
+            'all-purpose flour': 'Wheat, Gluten',
+            'all purpose flour': 'Wheat, Gluten',
+            'bread flour': 'Wheat, Gluten',
+            'cake flour': 'Wheat, Gluten',
+            'whole wheat flour': 'Wheat, Gluten',
+            'wheat flour': 'Wheat, Gluten',
+            'rye flour': 'Rye, Gluten',
+            'barley': 'Barley, Gluten',
+            'oats': 'Oats, Gluten',
+            'oat flour': 'Oats, Gluten',
+            
+            // Nuts
+            'almonds': 'Tree Nuts (Almonds)',
+            'almond flour': 'Tree Nuts (Almonds)',
+            'walnuts': 'Tree Nuts (Walnuts)',
+            'pecans': 'Tree Nuts (Pecans)',
+            'cashews': 'Tree Nuts (Cashews)',
+            'pistachios': 'Tree Nuts (Pistachios)',
+            'hazelnuts': 'Tree Nuts (Hazelnuts)',
+            'macadamia': 'Tree Nuts (Macadamia)',
+            'peanuts': 'Peanuts',
+            'peanut butter': 'Peanuts',
+            
+            // Dairy
+            'milk': 'Milk',
+            'butter': 'Milk',
+            'cream': 'Milk',
+            'heavy cream': 'Milk',
+            'whipping cream': 'Milk',
+            'cheese': 'Milk',
+            'cream cheese': 'Milk',
+            'yogurt': 'Milk',
+            'sour cream': 'Milk',
+            'buttermilk': 'Milk',
+            
+            // Eggs
+            'eggs': 'Eggs',
+            'egg': 'Eggs',
+            'egg whites': 'Eggs',
+            'egg yolks': 'Eggs',
+            
+            // Soy
+            'soy sauce': 'Soy',
+            'tofu': 'Soy',
+            'soy milk': 'Soy',
+            'soybean oil': 'Soy',
+            
+            // Seeds
+            'sesame seeds': 'Sesame',
+            'tahini': 'Sesame',
+            'sunflower seeds': 'Sunflower Seeds',
+            'poppy seeds': 'Poppy Seeds',
+            
+            // Fish & Shellfish
+            'fish': 'Fish',
+            'salmon': 'Fish',
+            'tuna': 'Fish',
+            'shrimp': 'Shellfish',
+            'crab': 'Shellfish',
+            'lobster': 'Shellfish',
+            
+            // Other
+            'coconut': 'Coconut',
+            'coconut milk': 'Coconut',
+            'coconut oil': 'Coconut',
+            'mustard': 'Mustard'
+        };
+
+        function detectAllergens() {
+            const ingredientName = document.getElementById('ingredientName').value.toLowerCase().trim();
+            const allergenField = document.getElementById('ingredientAllergens');
+            
+            // Check if allergen field is already filled
+            if (allergenField.value.trim() !== '') {
+                return;
+            }
+            
+            // Try to find allergens
+            for (const [key, allergen] of Object.entries(allergenDatabase)) {
+                if (ingredientName.includes(key)) {
+                    allergenField.value = allergen;
+                    return;
+                }
+            }
+        }
+
+        // Ingredients
+        let editingIngredientId = null;
+
+        function addIngredient() {
+            const name = document.getElementById('ingredientName').value;
+            const brand = document.getElementById('ingredientBrand').value;
+            const store = document.getElementById('ingredientStore').value;
+            const allergens = document.getElementById('ingredientAllergens').value;
+            const cost = parseFloat(document.getElementById('ingredientCost').value);
+            const quantity = parseFloat(document.getElementById('ingredientQuantity').value);
+            const unit = document.getElementById('ingredientUnit').value;
+
+            if (!name || !cost || !quantity) {
+                alert('Please fill in all required fields (name, cost, quantity)');
+                return;
+            }
+
+            if (editingIngredientId) {
+                // Update existing ingredient
+                const ingredient = data.ingredients.find(i => i.id === editingIngredientId);
+                if (ingredient) {
+                    ingredient.name = name;
+                    ingredient.brand = brand || null;
+                    ingredient.store = store || null;
+                    ingredient.allergens = allergens || null;
+                    ingredient.cost = cost;
+                    ingredient.quantity = quantity;
+                    ingredient.unit = unit;
+                    ingredient.costPerUnit = cost / quantity;
+                }
+                editingIngredientId = null;
+                document.getElementById('ingredientSubmitBtn').textContent = 'Add Ingredient';
+            } else {
+                // Add new ingredient
+                data.ingredients.push({
+                    id: Date.now(),
+                    name,
+                    brand: brand || null,
+                    store: store || null,
+                    allergens: allergens || null,
+                    cost,
+                    quantity,
+                    unit,
+                    costPerUnit: cost / quantity
+                });
+            }
+
+            document.getElementById('ingredientName').value = '';
+            document.getElementById('ingredientBrand').value = '';
+            document.getElementById('ingredientStore').value = '';
+            document.getElementById('ingredientAllergens').value = '';
+            document.getElementById('ingredientCost').value = '';
+            document.getElementById('ingredientQuantity').value = '';
+            
+            saveData();
+        }
+
+        function editIngredient(id) {
+            const ingredient = data.ingredients.find(i => i.id === id);
+            if (!ingredient) return;
+
+            editingIngredientId = id;
+            document.getElementById('ingredientName').value = ingredient.name;
+            document.getElementById('ingredientBrand').value = ingredient.brand || '';
+            document.getElementById('ingredientStore').value = ingredient.store || '';
+            document.getElementById('ingredientAllergens').value = ingredient.allergens || '';
+            document.getElementById('ingredientCost').value = ingredient.cost;
+            document.getElementById('ingredientQuantity').value = ingredient.quantity;
+            document.getElementById('ingredientUnit').value = ingredient.unit;
+            document.getElementById('ingredientSubmitBtn').textContent = 'Update Ingredient';
+
+            // Scroll to top of ingredients section
+            document.getElementById('ingredients').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function deleteIngredient(id) {
+            if (confirm('Are you sure you want to delete this ingredient?')) {
+                data.ingredients = data.ingredients.filter(i => i.id !== id);
+                saveData();
+            }
+        }
+
+        // Recipes
+        let editingRecipeId = null;
+
+        function addRecipeIngredient() {
+            const container = document.getElementById('recipeIngredients');
+            const div = document.createElement('div');
+            div.className = 'recipe-ingredient';
+            
+            const ingredientOptions = data.ingredients.map(i => {
+                let displayName = i.name;
+                if (i.brand && i.store) {
+                    displayName += ` (${i.brand} - ${i.store})`;
+                } else if (i.brand) {
+                    displayName += ` (${i.brand})`;
+                } else if (i.store) {
+                    displayName += ` (${i.store})`;
+                }
+                return `<option value="${i.id}">${displayName}</option>`;
+            }).join('');
+            
+            div.innerHTML = `
+                <select class="ingredient-select">
+                    <option value="">Select ingredient...</option>
+                    ${ingredientOptions}
+                </select>
+                <input type="number" placeholder="Amount" class="ingredient-amount" step="0.01">
+                <button class="secondary" onclick="removeRecipeIngredient(this)">Remove</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeRecipeIngredient(button) {
+            button.parentElement.remove();
+        }
+
+        function saveRecipe() {
+            const name = document.getElementById('recipeName').value;
+            const ingredientRows = document.querySelectorAll('.recipe-ingredient');
+            
+            if (!name) {
+                alert('Please enter a recipe name');
+                return;
+            }
+
+            const ingredients = [];
+            let valid = true;
+
+            ingredientRows.forEach(row => {
+                const ingredientId = parseInt(row.querySelector('.ingredient-select').value);
+                const amount = parseFloat(row.querySelector('.ingredient-amount').value);
+                
+                if (ingredientId && amount) {
+                    ingredients.push({ ingredientId, amount });
+                } else if (row.querySelector('.ingredient-select').value || row.querySelector('.ingredient-amount').value) {
+                    valid = false;
+                }
+            });
+
+            if (!valid || ingredients.length === 0) {
+                alert('Please complete all ingredient fields or remove empty rows');
+                return;
+            }
+
+            if (editingRecipeId) {
+                // Update existing recipe
+                const recipe = data.recipes.find(r => r.id === editingRecipeId);
+                if (recipe) {
+                    recipe.name = name;
+                    recipe.ingredients = ingredients;
+                }
+                editingRecipeId = null;
+                document.getElementById('recipeSubmitBtn').textContent = 'Save Recipe';
+            } else {
+                // Add new recipe
+                data.recipes.push({
+                    id: Date.now(),
+                    name,
+                    ingredients
+                });
+            }
+
+            document.getElementById('recipeName').value = '';
+            
+            // Reset ingredient rows with updated brand/store display
+            const ingredientOptions = data.ingredients.map(i => {
+                let displayName = i.name;
+                if (i.brand && i.store) {
+                    displayName += ` (${i.brand} - ${i.store})`;
+                } else if (i.brand) {
+                    displayName += ` (${i.brand})`;
+                } else if (i.store) {
+                    displayName += ` (${i.store})`;
+                }
+                return `<option value="${i.id}">${displayName}</option>`;
+            }).join('');
+            
+            document.getElementById('recipeIngredients').innerHTML = `
+                <div class="recipe-ingredient">
+                    <select class="ingredient-select">
+                        <option value="">Select ingredient...</option>
+                        ${ingredientOptions}
+                    </select>
+                    <input type="number" placeholder="Amount" class="ingredient-amount" step="0.01">
+                    <button class="secondary" onclick="removeRecipeIngredient(this)">Remove</button>
+                </div>
+            `;
+
+            saveData();
+        }
+
+        function editRecipe(id) {
+            const recipe = data.recipes.find(r => r.id === id);
+            if (!recipe) return;
+
+            editingRecipeId = id;
+            document.getElementById('recipeName').value = recipe.name;
+            document.getElementById('recipeSubmitBtn').textContent = 'Update Recipe';
+
+            // Clear and rebuild ingredient rows
+            const ingredientOptions = data.ingredients.map(i => {
+                let displayName = i.name;
+                if (i.brand && i.store) {
+                    displayName += ` (${i.brand} - ${i.store})`;
+                } else if (i.brand) {
+                    displayName += ` (${i.brand})`;
+                } else if (i.store) {
+                    displayName += ` (${i.store})`;
+                }
+                return `<option value="${i.id}">${displayName}</option>`;
+            }).join('');
+
+            const container = document.getElementById('recipeIngredients');
+            container.innerHTML = '';
+
+            recipe.ingredients.forEach(ri => {
+                const div = document.createElement('div');
+                div.className = 'recipe-ingredient';
+                div.innerHTML = `
+                    <select class="ingredient-select">
+                        <option value="">Select ingredient...</option>
+                        ${ingredientOptions}
+                    </select>
+                    <input type="number" placeholder="Amount" class="ingredient-amount" step="0.01" value="${ri.amount}">
+                    <button class="secondary" onclick="removeRecipeIngredient(this)">Remove</button>
+                `;
+                div.querySelector('.ingredient-select').value = ri.ingredientId;
+                container.appendChild(div);
+            });
+
+            // Scroll to recipes section
+            document.getElementById('recipes').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function calculateRecipeCost(recipe) {
+            let total = 0;
+            recipe.ingredients.forEach(ri => {
+                const ingredient = data.ingredients.find(i => i.id === ri.ingredientId);
+                if (ingredient) {
+                    total += ingredient.costPerUnit * ri.amount;
+                }
+            });
+            return total;
+        }
+
+        function deleteRecipe(id) {
+            if (confirm('Are you sure you want to delete this recipe?')) {
+                data.recipes = data.recipes.filter(r => r.id !== id);
+                saveData();
+            }
+        }
+
+        // Batches
+        let editingBatchId = null;
+
+        function logBatch() {
+            const recipeId = parseInt(document.getElementById('batchRecipe').value);
+            const multiplier = parseInt(document.getElementById('batchMultiplier').value) || 1;
+            const quantity = parseInt(document.getElementById('batchQuantity').value);
+            const date = document.getElementById('batchDate').value;
+
+            if (!recipeId || !quantity || !date) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const recipe = data.recipes.find(r => r.id === recipeId);
+            const baseCost = calculateRecipeCost(recipe);
+            const cost = baseCost * multiplier;
+
+            if (editingBatchId) {
+                // Update existing batch
+                const batch = data.batches.find(b => b.id === editingBatchId);
+                if (batch) {
+                    batch.recipeId = recipeId;
+                    batch.recipeName = recipe.name;
+                    batch.multiplier = multiplier;
+                    batch.quantity = quantity;
+                    batch.date = date;
+                    batch.cost = cost;
+                }
+                editingBatchId = null;
+                document.getElementById('batchSubmitBtn').textContent = 'Log Batch';
+            } else {
+                // Add new batch
+                data.batches.push({
+                    id: Date.now(),
+                    recipeId,
+                    recipeName: recipe.name,
+                    multiplier,
+                    quantity,
+                    date,
+                    cost
+                });
+            }
+
+            document.getElementById('batchRecipe').value = '';
+            document.getElementById('batchMultiplier').value = '1';
+            document.getElementById('batchQuantity').value = '';
+            document.getElementById('batchDate').value = '';
+
+            // Reset date to today
+            document.getElementById('batchDate').valueAsDate = new Date();
+
+            saveData();
+        }
+
+        function editBatch(id) {
+            const batch = data.batches.find(b => b.id === id);
+            if (!batch) return;
+
+            editingBatchId = id;
+            document.getElementById('batchRecipe').value = batch.recipeId;
+            document.getElementById('batchMultiplier').value = batch.multiplier || 1;
+            document.getElementById('batchQuantity').value = batch.quantity;
+            document.getElementById('batchDate').value = batch.date;
+            document.getElementById('batchSubmitBtn').textContent = 'Update Batch';
+
+            // Scroll to batches section
+            document.getElementById('batches').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function deleteBatch(id) {
+            if (confirm('Are you sure you want to delete this batch?')) {
+                data.batches = data.batches.filter(b => b.id !== id);
+                saveData();
+            }
+        }
+
+        // Donations
+        let editingDonationId = null;
+
+        function addDonation() {
+            const type = document.getElementById('donationType').value;
+            const donorName = document.getElementById('donorName').value;
+            const amount = parseFloat(document.getElementById('donationAmount').value);
+            const source = document.getElementById('donationSource').value;
+            const date = document.getElementById('donationDate').value;
+            const notes = document.getElementById('donationNotes').value;
+
+            if (!donorName || !amount || !date) {
+                alert('Please fill in donor name, amount, and date');
+                return;
+            }
+
+            if (editingDonationId) {
+                // Update existing donation
+                const donation = data.donations.find(d => d.id === editingDonationId);
+                if (donation) {
+                    donation.type = type;
+                    donation.donorName = donorName;
+                    donation.amount = amount;
+                    donation.source = source;
+                    donation.date = date;
+                    donation.notes = notes;
+                }
+                editingDonationId = null;
+                document.getElementById('donationSubmitBtn').textContent = 'Add Donation';
+            } else {
+                // Add new donation
+                data.donations.push({
+                    id: Date.now(),
+                    type,
+                    donorName,
+                    amount,
+                    source,
+                    date,
+                    notes
+                });
+            }
+
+            document.getElementById('donationType').value = 'Individual Donation';
+            document.getElementById('donorName').value = '';
+            document.getElementById('donationAmount').value = '';
+            document.getElementById('donationNotes').value = '';
+            document.getElementById('donationDate').value = '';
+            
+            // Reset date to today
+            document.getElementById('donationDate').valueAsDate = new Date();
+
+            saveData();
+        }
+
+        function editDonation(id) {
+            const donation = data.donations.find(d => d.id === id);
+            if (!donation) return;
+
+            editingDonationId = id;
+            document.getElementById('donationType').value = donation.type || 'Individual Donation';
+            document.getElementById('donorName').value = donation.donorName || '';
+            document.getElementById('donationAmount').value = donation.amount;
+            document.getElementById('donationSource').value = donation.source;
+            document.getElementById('donationDate').value = donation.date;
+            document.getElementById('donationNotes').value = donation.notes || '';
+            document.getElementById('donationSubmitBtn').textContent = 'Update Donation';
+
+            // Scroll to donations section
+            document.getElementById('donations').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function deleteDonation(id) {
+            if (confirm('Are you sure you want to delete this donation?')) {
+                data.donations = data.donations.filter(d => d.id !== id);
+                saveData();
+            }
+        }
+
+        // Render all
+        function render() {
+            renderIngredients();
+            renderRecipes();
+            renderBatches();
+            renderDonations();
+            renderDashboard();
+            updateRecipeSelects();
+        }
+
+        function renderIngredients() {
+            const list = document.getElementById('ingredientList');
+            if (data.ingredients.length === 0) {
+                list.innerHTML = '<div class="empty-state"><h3>No ingredients yet</h3><p>Add your first ingredient to get started!</p></div>';
+                return;
+            }
+
+            list.innerHTML = data.ingredients.map(i => {
+                // Create display name with brand and store
+                let displayName = i.name;
+                if (i.brand && i.store) {
+                    displayName += ` (${i.brand} - ${i.store})`;
+                } else if (i.brand) {
+                    displayName += ` (${i.brand})`;
+                } else if (i.store) {
+                    displayName += ` (${i.store})`;
+                }
+
+                return `
+                    <div class="item-card">
+                        <h3>${displayName}</h3>
+                        ${i.allergens ? `<p><strong>Allergens:</strong> ${i.allergens}</p>` : ''}
+                        <p><strong>Total Cost:</strong> $${i.cost.toFixed(2)} for ${i.quantity} ${i.unit}</p>
+                        <p><strong>Cost per ${i.unit}:</strong> $${i.costPerUnit.toFixed(4)}</p>
+                        <div class="item-actions">
+                            <button class="secondary" onclick="editIngredient(${i.id})">Edit</button>
+                            <button class="danger" onclick="deleteIngredient(${i.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRecipes() {
+            const list = document.getElementById('recipeList');
+            if (data.recipes.length === 0) {
+                list.innerHTML = '<div class="empty-state"><h3>No recipes yet</h3><p>Create your first recipe!</p></div>';
+                return;
+            }
+
+            list.innerHTML = data.recipes.map(r => {
+                const cost = calculateRecipeCost(r);
+                const ingredientList = r.ingredients.map(ri => {
+                    const ingredient = data.ingredients.find(i => i.id === ri.ingredientId);
+                    if (!ingredient) return 'Unknown ingredient';
+                    
+                    let ingredientName = ingredient.name;
+                    if (ingredient.brand) ingredientName += ` (${ingredient.brand})`;
+                    
+                    return `${ri.amount} ${ingredient.unit} ${ingredientName}`;
+                }).join(', ');
+
+                // Collect all allergens from recipe ingredients
+                const allergenSet = new Set();
+                r.ingredients.forEach(ri => {
+                    const ingredient = data.ingredients.find(i => i.id === ri.ingredientId);
+                    if (ingredient && ingredient.allergens) {
+                        ingredient.allergens.split(',').forEach(allergen => {
+                            allergenSet.add(allergen.trim());
+                        });
+                    }
+                });
+                const allergenList = Array.from(allergenSet).join(', ');
+
+                return `
+                    <div class="item-card">
+                        <h3>${r.name}</h3>
+                        ${allergenList ? `<p><strong>Contains Allergens:</strong> ${allergenList}</p>` : ''}
+                        <p><strong>Ingredients:</strong> ${ingredientList}</p>
+                        <p><strong>Cost per batch:</strong> $${cost.toFixed(2)}</p>
+                        <div class="item-actions">
+                            <button class="secondary" onclick="editRecipe(${r.id})">Edit</button>
+                            <button class="danger" onclick="deleteRecipe(${r.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Update recipe ingredient selects with brand/store info
+            const selects = document.querySelectorAll('.ingredient-select');
+            selects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = `
+                    <option value="">Select ingredient...</option>
+                    ${data.ingredients.map(i => {
+                        let displayName = i.name;
+                        if (i.brand && i.store) {
+                            displayName += ` (${i.brand} - ${i.store})`;
+                        } else if (i.brand) {
+                            displayName += ` (${i.brand})`;
+                        } else if (i.store) {
+                            displayName += ` (${i.store})`;
+                        }
+                        return `<option value="${i.id}">${displayName}</option>`;
+                    }).join('')}
+                `;
+                select.value = currentValue;
+            });
+        }
+
+        function renderBatches() {
+            const list = document.getElementById('batchList');
+            if (data.batches.length === 0) {
+                list.innerHTML = '<div class="empty-state"><h3>No batches logged yet</h3><p>Log your first batch!</p></div>';
+                return;
+            }
+
+            const sorted = [...data.batches].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            list.innerHTML = sorted.map(b => {
+                const multiplierText = b.multiplier > 1 ? ` (${b.multiplier}x batch)` : '';
+                return `
+                    <div class="item-card">
+                        <h3>${b.recipeName}${multiplierText}</h3>
+                        <p><strong>Quantity:</strong> ${b.quantity} items</p>
+                        <p><strong>Cost:</strong> $${b.cost.toFixed(2)} ($${(b.cost / b.quantity).toFixed(2)} per item)</p>
+                        <p><strong>Date:</strong> ${new Date(b.date).toLocaleDateString()}</p>
+                        <div class="item-actions">
+                            <button class="secondary" onclick="editBatch(${b.id})">Edit</button>
+                            <button class="danger" onclick="deleteBatch(${b.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDonations() {
+            const list = document.getElementById('donationList');
+            if (data.donations.length === 0) {
+                list.innerHTML = '<div class="empty-state"><h3>No donations yet</h3><p>Log your first donation!</p></div>';
+                return;
+            }
+
+            const sorted = [...data.donations].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            list.innerHTML = sorted.map(d => {
+                const typeLabel = d.type === 'Group Order' ? '🎉 Group Order' : '💝 Individual Donation';
+                return `
+                    <div class="item-card">
+                        <h3>${d.donorName || 'Anonymous'} - $${d.amount.toFixed(2)}</h3>
+                        <p><strong>Type:</strong> ${typeLabel}</p>
+                        <p><strong>Source:</strong> ${d.source}</p>
+                        <p><strong>Date:</strong> ${new Date(d.date).toLocaleDateString()}</p>
+                        ${d.notes ? `<p><strong>Notes:</strong> ${d.notes}</p>` : ''}
+                        <div class="item-actions">
+                            <button class="secondary" onclick="editDonation(${d.id})">Edit</button>
+                            <button class="danger" onclick="deleteDonation(${d.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderDashboard() {
+            const totalCosts = data.batches.reduce((sum, b) => sum + b.cost, 0);
+            const totalDonations = data.donations.reduce((sum, d) => sum + d.amount, 0);
+            const netProfit = totalDonations - totalCosts;
+
+            document.getElementById('totalCosts').textContent = `$${totalCosts.toFixed(2)}`;
+            document.getElementById('totalDonations').textContent = `$${totalDonations.toFixed(2)}`;
+            document.getElementById('netProfit').textContent = `$${netProfit.toFixed(2)}`;
+            document.getElementById('netProfit').style.color = netProfit >= 0 ? '#10b981' : '#ef4444';
+
+            // Calculate monthly profits
+            const monthlyData = {};
+            
+            data.batches.forEach(b => {
+                const date = new Date(b.date);
+                const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                if (!monthlyData[monthKey]) {
+                    monthlyData[monthKey] = { costs: 0, donations: 0 };
+                }
+                monthlyData[monthKey].costs += b.cost;
+            });
+
+            data.donations.forEach(d => {
+                const date = new Date(d.date);
+                const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                if (!monthlyData[monthKey]) {
+                    monthlyData[monthKey] = { costs: 0, donations: 0 };
+                }
+                monthlyData[monthKey].donations += d.amount;
+            });
+
+            // Sort months in descending order
+            const sortedMonths = Object.keys(monthlyData).sort().reverse();
+            const currentMonth = new Date().toISOString().slice(0, 7);
+
+            const monthlyContainer = document.getElementById('monthlyProfits');
+            if (sortedMonths.length === 0) {
+                monthlyContainer.innerHTML = '<div class="empty-state"><p>No data yet</p></div>';
+            } else {
+                monthlyContainer.innerHTML = sortedMonths.map(monthKey => {
+                    const [year, month] = monthKey.split('-');
+                    const monthName = new Date(year, parseInt(month) - 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                    
+                    // Add "Current Month" label if it's the current month
+                    const isCurrentMonth = monthKey === currentMonth;
+                    const displayName = isCurrentMonth ? `${monthName} (Current Month)` : monthName;
+                    
+                    const monthData = monthlyData[monthKey];
+                    const profit = monthData.donations - monthData.costs;
+                    const profitColor = profit >= 0 ? '#10b981' : '#ef4444';
+
+                    return `
+                        <div class="item-card">
+                            <h3>${displayName}</h3>
+                            <p><strong>Costs:</strong> $${monthData.costs.toFixed(2)}</p>
+                            <p><strong>Donations:</strong> $${monthData.donations.toFixed(2)}</p>
+                            <p><strong>Profit/Loss:</strong> <span style="color: ${profitColor}; font-weight: 600;">$${profit.toFixed(2)}</span></p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Calculate top donors
+            const donorTotals = {};
+            data.donations.forEach(d => {
+                const donorName = d.donorName || 'Anonymous';
+                if (!donorTotals[donorName]) {
+                    donorTotals[donorName] = 0;
+                }
+                donorTotals[donorName] += d.amount;
+            });
+
+            const sortedDonors = Object.entries(donorTotals)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            const topDonorsContainer = document.getElementById('topDonors');
+            if (sortedDonors.length === 0) {
+                topDonorsContainer.innerHTML = '<div class="empty-state"><p>No donations yet</p></div>';
+            } else {
+                topDonorsContainer.innerHTML = sortedDonors.map(([name, total], index) => `
+                    <div class="item-card">
+                        <h3>#${index + 1} ${name}</h3>
+                        <p><strong>Total Donated:</strong> $${total.toFixed(2)}</p>
+                    </div>
+                `).join('');
+            }
+
+            const recentBatches = [...data.batches]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+
+            const recentContainer = document.getElementById('recentBatches');
+            if (recentBatches.length === 0) {
+                recentContainer.innerHTML = '<div class="empty-state"><p>No batches logged yet</p></div>';
+            } else {
+                recentContainer.innerHTML = recentBatches.map(b => `
+                    <div class="item-card">
+                        <h3>${b.recipeName}</h3>
+                        <p>${b.quantity} items · $${b.cost.toFixed(2)} · ${new Date(b.date).toLocaleDateString()}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateRecipeSelects() {
+            const batchSelect = document.getElementById('batchRecipe');
+            batchSelect.innerHTML = `
+                <option value="">Select recipe...</option>
+                ${data.recipes.map(r => `<option value="${r.id}">${r.name}</option>`).join('')}
+            `;
+        }
+
+        // Set today's date as default
+        document.getElementById('batchDate').valueAsDate = new Date();
+        document.getElementById('donationDate').valueAsDate = new Date();
+
+        // Initialize
+        loadData();
+    </script>
+</body>
+</html>
